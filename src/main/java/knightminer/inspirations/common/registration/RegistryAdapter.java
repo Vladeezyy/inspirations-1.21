@@ -44,6 +44,13 @@ public class RegistryAdapter<T> {
     return Boolean.TRUE.equals(PENDING_BLOCK_ITEM.get());
   }
 
+  /** Description id of the item being made: a block item is named as its block, another one as itself; null if none is made */
+  @Nullable
+  public static String pendingItemDescription() {
+    Identifier id = PENDING_ID.get();
+    return id == null ? null : id.toLanguageKey(pendingBlockItem() ? "block" : "item");
+  }
+
   /** Makes the value with the pending id set */
   protected static <V> V withPendingId(Identifier id, boolean blockItem, Supplier<V> factory) {
     Identifier previous = PENDING_ID.get();

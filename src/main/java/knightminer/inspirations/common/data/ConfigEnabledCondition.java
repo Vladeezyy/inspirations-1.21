@@ -7,10 +7,12 @@ import knightminer.inspirations.Inspirations;
 import knightminer.inspirations.common.Config;
 import knightminer.inspirations.common.InspirationsCommons;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -48,6 +50,16 @@ public class ConfigEnabledCondition implements ICondition, LootItemCondition {
   public boolean test(LootContext lootContext) {
     return supplier.getAsBoolean();
   }
+
+  /** Not known in advance: the config can change after the loot tables are loaded */
+  @Nullable
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+
+  @Override
+  public void validate(ValidationContext context) {}
 
   /** The same codec for both condition kinds (the loot condition type is the codec since 26.1) */
   @Override

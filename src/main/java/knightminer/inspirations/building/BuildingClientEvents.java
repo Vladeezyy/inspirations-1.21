@@ -19,13 +19,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import dev.vladeezyy.kilnwork.client.KilnworkClient;
 import knightminer.inspirations.building.block.ShelfBlock;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -43,25 +44,18 @@ public class BuildingClientEvents extends AbstractClientEvents {
   private static final Minecraft mc = Minecraft.getInstance();
 
   @SubscribeEvent
-  static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerBlockEntityRenderer(InspirationsBuilding.shelfTileEntity, ShelfBlockEntityRenderer::new);
-  }
-
-  @SubscribeEvent
-  static void registerModelLoaders(ModelEvent.RegisterLoaders event) {
-    event.register(Inspirations.getResource("shelf"), ShelfModel.LOADER);
+  static void registerClient(RegisterEvent event) {
+    event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper ->
+      registerRenderer(helper, InspirationsBuilding.shelfTileEntity, ShelfBlockEntityRenderer::new));
+    event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, helper -> helper.register(Inspirations.getResource("shelf"), ShelfModel.LOADER));
+    registerScreenFactory(event, InspirationsBuilding.shelfContainer, ShelfContainerScreen::new);
+    event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> registerItemColors());
   }
 
   @SubscribeEvent
   static void clientSetup(FMLClientSetupEvent event) {
     // the shelf model keeps the books of the filled slots and takes the texture of the block entity
     KilnworkClient.wrapBlockModels(block -> block instanceof ShelfBlock, ShelfModel.Block::new);
-  }
-
-  @SubscribeEvent
-  static void registerScreens(RegisterMenuScreensEvent event) {
-    // Register GUIs.
-    registerScreenFactory(event, InspirationsBuilding.shelfContainer, ShelfContainerScreen::new);
   }
 
   @SubscribeEvent
@@ -120,8 +114,8 @@ public class BuildingClientEvents extends AbstractClientEvents {
     }, InspirationsBuilding.enlightenedBush.getOrNull(BushType.WHITE));
   }
 
-  @SubscribeEvent
-  static void registerItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
+  /** Fills the color functions of the items, once they are registered */
+  private static void registerItemColors() {
 
     // coloring of books for normal bookshelf
     registerItemColors((stack, tintIndex) -> {

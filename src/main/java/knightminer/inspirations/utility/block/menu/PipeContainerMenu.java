@@ -15,7 +15,7 @@ public class PipeContainerMenu extends BaseContainerMenu<PipeBlockEntity> {
   public PipeContainerMenu(int winId, Inventory inventoryPlayer, @Nullable PipeBlockEntity tile) {
     super(InspirationsUtility.contPipe, winId, inventoryPlayer, tile);
     // a client that could not find the block entity still needs the slot, or the server's slot updates break
-    this.addSlot(new Slot(tile != null ? tile : new SimpleContainer(1), 0, 80, 20));
+    this.addSlot(new Slot(tile != null ? tile : new SimpleContainer(1), 0, 80, 20, Slot.Section.CONTAINER));
     addInventorySlots();
   }
 

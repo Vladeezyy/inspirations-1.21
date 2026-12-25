@@ -74,7 +74,7 @@ public class PortalColorHandler implements BlockColor {
     Block block = state.getBlock();
     // stained glass
     if (block instanceof BeaconBeamBlock beacon) {
-      return MiscUtil.getColor(beacon.getColor());
+      return MiscUtil.rgb(beacon.getColor());
     }
     // beacon color fallback
     if (!BEACON_COLOR_BLACKLIST.contains(block)) {

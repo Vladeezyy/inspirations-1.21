@@ -9,7 +9,6 @@ import knightminer.inspirations.common.network.InventorySlotSyncPacket;
 import knightminer.inspirations.library.InspirationsRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -72,7 +71,7 @@ public class ShelfBlockEntity extends NameableBlockEntity implements IRetextured
     // location clicked on the block, 0 to 1
     double clicked = (dir.getStepX() * (click.x - 0.5)) + (dir.getStepZ() * (click.z - 0.5)) + 0.5;
     // pixel clicked, 0 to 15
-    int pixel = Mth.clamp((int)(clicked * 16), 0, 15);
+    int pixel = Math.clamp((int)(clicked * 16), 0, 15);
     // shelf index clicked, 0 to 7
     int shelfIndex = pixel / 2;
     // index for the whole shelf

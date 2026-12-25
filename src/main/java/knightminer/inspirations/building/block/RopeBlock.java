@@ -66,7 +66,7 @@ public class RopeBlock extends Block implements SimpleWaterloggedBlock {
   @Deprecated
   @Override
   public FluidState getFluidState(BlockState state) {
-    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
   }
 
   public Item getRungsItem() {
@@ -80,7 +80,7 @@ public class RopeBlock extends Block implements SimpleWaterloggedBlock {
     return defaultBlockState()
         .setValue(BOTTOM, isBottom(context.getLevel().getBlockState(down), context.getLevel(), down))
         .setValue(RUNGS, Rungs.NONE)
-        .setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER);
+        .setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER));
   }
 
   private static final VoxelShape ATTACH_TOP = Block.box(7, 15, 7, 9, 16, 9);

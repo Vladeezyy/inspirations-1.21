@@ -25,7 +25,7 @@ public class CarpetedTrapdoorBlock extends TrapDoorBlock {
   private static final VoxelShape NORTH_OPEN_AABB = Block.box(0.0D, 0.0D, 13.0D, 16.0D, 16.0D, 16.0D);
 
   public CarpetedTrapdoorBlock(BlockBehaviour.Properties properties) {
-    super(BlockSetType.OAK, properties);
+    super(BlockSetType.DEFAULT_WOOD, properties);
   }
 
   @Override

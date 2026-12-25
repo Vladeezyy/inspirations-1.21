@@ -8,13 +8,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -95,15 +101,20 @@ public abstract class AbstractClientEvents {
   }
 
   /**
-   * Null safe way to reigster a screen factory
+   * Null safe way to register a screen factory, a registry entry named like its menu type since 26.4
    * @param type    Container type
    * @param factory Screen factory
    * @param <M>     Container type
    * @param <U>     Screen type
    */
-  protected static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerScreenFactory(RegisterMenuScreensEvent event, @Nullable MenuType<? extends M> type, MenuScreens.ScreenConstructor<M,U> factory) {
+  protected static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerScreenFactory(RegisterEvent event, @Nullable MenuType<? extends M> type, MenuScreens.ScreenConstructor<M,U> factory) {
     if (type != null) {
-      event.register(type, factory);
+      event.register(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), () -> factory);
     }
+  }
+
+  /** Registers a block entity renderer, a registry entry named like its block entity since 26.4 */
+  protected static <T extends BlockEntity, S extends BlockEntityRenderState> void registerRenderer(RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>> helper, BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> renderer) {
+    helper.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), renderer);
   }
 }

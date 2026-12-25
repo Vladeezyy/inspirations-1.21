@@ -1,11 +1,9 @@
 package knightminer.inspirations.tweaks;
 
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import knightminer.inspirations.Inspirations;
 import knightminer.inspirations.common.AbstractClientEvents;
 import knightminer.inspirations.common.Config;
 import knightminer.inspirations.tweaks.client.PortalColorHandler;
-import knightminer.inspirations.tweaks.client.TintedLecternRenderer;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -26,7 +24,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -45,13 +44,10 @@ public class TweaksClientEvents extends AbstractClientEvents {
   }
 
   @SubscribeEvent
-  static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-    if (Config.tintLecternBook.getAsBoolean()) {
-      // replaces the vanilla lectern renderer
-      event.registerBlockEntityRenderer(BlockEntityTypes.LECTERN, TintedLecternRenderer::new);
-    }
+  static void registerClient(RegisterEvent event) {
+    // the tinted lectern renderer replaces the vanilla one in BlockEntityRenderersMixin
+    event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> registerItemColors());
   }
-
 
   @SubscribeEvent
   static void registerBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
@@ -68,8 +64,8 @@ public class TweaksClientEvents extends AbstractClientEvents {
     registerBlockColors(event, PortalColorHandler.INSTANCE, Blocks.NETHER_PORTAL);
   }
 
-  @SubscribeEvent
-  static void registerItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
+  /** Fills the color functions of the items, once they are registered */
+  private static void registerItemColors() {
 
     // colored ribbons on enchanted books
     registerItemColors((stack, tintIndex) -> {

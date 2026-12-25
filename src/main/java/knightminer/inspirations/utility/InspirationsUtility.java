@@ -1,5 +1,7 @@
 package knightminer.inspirations.utility;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 
 import knightminer.inspirations.common.ModuleBase;
 import knightminer.inspirations.utility.block.CarpetedPressurePlateBlock;
@@ -23,7 +25,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -70,7 +71,7 @@ public class InspirationsUtility extends ModuleBase {
       BlockRegistryAdapter registry = new BlockRegistryAdapter(helper);
 
       torchLeverFloor = registry.make(() -> new TorchLeverBlock(
-          BlockBehaviour.Properties.ofFullCopy(Blocks.TORCH).sound(SoundType.WOOD),
+          BlockBehaviour.Properties.ofFullCopy(Blocks.TORCH).sound(BlockSoundSets.WOOD),
           ParticleTypes.FLAME
       ), "torch_lever");
       torchLeverWall = registry.make(() -> new TorchLeverWallBlock(
@@ -87,24 +88,24 @@ public class InspirationsUtility extends ModuleBase {
           ParticleTypes.SOUL_FIRE_FLAME
       ), "wall_soul_torch_lever");
 
-      //Block.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(1.5F, 10.0F).sound(SoundType.STONE).randomTicks()
+      //Block.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(1.5F, 10.0F).sound(BlockSoundSets.STONE).randomTicks()
       //bricksButton = registerBlock(r, new BricksButtonBlock(BricksButtonBlock.BRICK_BUTTON), "bricks_button");
       //netherBricksButton = registerBlock(r, new BricksButtonBlock(BricksButtonBlock.NETHER_BUTTON), "nether_bricks_button");
 
       carpetedTrapdoors = registry.registerEnum(color -> new CarpetedTrapdoorBlock(
-        Block.Properties.of().mapColor(color).ignitedByLava().instrument(NoteBlockInstrument.BASS).strength(3.0F).sound(SoundType.WOOL)
+        Block.Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)).ignitedByLava().instrument(NoteBlockInstrument.BASS).strength(3.0F).sound(BlockSoundSets.WOOL)
       ), DyeColor.values(), "carpeted_trapdoor");
       carpetedPressurePlates = registry.registerEnum(color -> new CarpetedPressurePlateBlock(
         // named like the carpet on top, other mods (Jade) show it
-        Block.Properties.of().mapColor(color).strength(0.5F).sound(SoundType.WOOL)
+        Block.Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)).strength(0.5F).sound(BlockSoundSets.WOOL)
           .overrideDescription(String.format("block.minecraft.%s_carpet", color.getName())), color
       ), DyeColor.values(), "carpeted_pressure_plate");
 
       collector = registry.make(() -> new CollectorBlock(
-        Block.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(3.5F).sound(SoundType.STONE)
+        Block.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(3.5F).sound(BlockSoundSets.STONE)
       ), "collector");
       pipe = registry.make(() -> new PipeBlock(
-        Block.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 8.0F).sound(SoundType.METAL)
+        Block.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 8.0F).sound(BlockSoundSets.METAL)
       ), "pipe");
     });
     event.register(Registries.BLOCK_ENTITY_TYPE, helper -> {

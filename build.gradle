@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.151'
     id 'idea'
 }
 
@@ -67,7 +67,8 @@ neoForge {
         netClient {
             client()
             systemProperty 'inspirations.scene', 'net'
-            programArguments.addAll('--quickPlayMultiplayer', 'localhost:25565')
+            programArguments.addAll('--quickPlayMultiplayer', 'localhost:' + (project.findProperty('net_port') ?: '25565'))
+            systemProperty 'inspirations.net.port', project.findProperty('net_port') ?: '25565'
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'

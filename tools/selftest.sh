@@ -1,17 +1,14 @@
 #!/bin/sh
-# Functional self-test (src/selftest/.../SelfTest.java) on a fresh dev server world: waits for the result line
-# (max 10 min), stops the server, prints the result and every error/warning that is not known vanilla noise.
-cd "$(dirname "$0")/.."
-pkill -f 'fml.modFolders=inspirations.*server' 2>/dev/null
+# Functional self-test (src/selftest/.../SelfTest.java) on a fresh dev server world: under the hang watchdog
+# (tools/watchdog.sh, max 15 min): the server stops itself after the result line; prints the result and every error/warning that is not known vanilla noise.
+cd "$(dirname "$0")/.." || exit 1
+. tools/watchdog.sh
+kill_dev() { pkill -f 'fml.modFolders=inspirations' 2>/dev/null; }
+kill_dev
 rm -rf run/world build-selftest.log
 mkdir -p run && echo "eula=true" > run/eula.txt
-./gradlew runSelftest --console=plain "$@" > build-selftest.log 2>&1 &
-i=0
-until grep -qE 'Inspirations selftest\] (PASS|FAILED)|Minecraft Crash Report|Failed to start|BUILD FAILED|FAILED TO BIND' build-selftest.log 2>/dev/null || [ $i -gt 300 ]; do sleep 2; i=$((i+1)); done
-sleep 5
-pkill -f 'fml.modFolders=inspirations' 2>/dev/null; sleep 2; pkill -9 -f 'fml.modFolders=inspirations' 2>/dev/null
-wait 2>/dev/null
-[ $i -gt 300 ] && echo "TIMEOUT (no result in 10 min)"
+run_watched build-selftest.log 900 ./gradlew runSelftest --console=plain "$@"
+kill_dev
 grep -E 'Inspirations selftest\] (PASS|FAILED|FAIL )|Minecraft Crash Report|Failed to start|BUILD FAILED' build-selftest.log | sed -E 's/^\[[^]]*\] //'
 echo "--- errors / warnings (vanilla dev noise filtered)"
 grep -E '/(ERROR|FATAL|WARN)\]|Caused by|Exception' build-selftest.log \

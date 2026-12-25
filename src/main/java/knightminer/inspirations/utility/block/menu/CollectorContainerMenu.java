@@ -18,7 +18,7 @@ public class CollectorContainerMenu extends BaseContainerMenu<CollectorBlockEnti
     Container inventory = tile != null ? tile : new SimpleContainer(9);
     for (int y = 0; y < 3; y++) {
       for (int x = 0; x < 3; x++) {
-        this.addSlot(new Slot(inventory, (x + y * 3), 62 + (x * 18), 17 + (y * 18)));
+        this.addSlot(new Slot(inventory, (x + y * 3), 62 + (x * 18), 17 + (y * 18), Slot.Section.CONTAINER));
       }
     }
     addInventorySlots();

@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
@@ -58,8 +58,10 @@ public class UtilityEvents {
 
     // play sound
     Player player = event.getEntity();
-    SoundType sound = state.getBlock().getSoundType(state, world, pos, player);
-    world.playSound(player, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+    BlockSoundSet sounds = state.getSounds(world, pos, player);
+    if (sounds.placeSound().isPresent()) {
+      world.playSound(player, pos, sounds.placeSound().get().value(), SoundSource.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F);
+    }
 
     // place the block
     if (!world.isClientSide()) {

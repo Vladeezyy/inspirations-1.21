@@ -21,7 +21,10 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -52,12 +55,14 @@ public class CauldronsClientEvents extends AbstractClientEvents {
   }
 
   @SubscribeEvent
-  static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-    event.registerSpriteSet(InspirationsCaudrons.boilingParticle, BoilingParticle.Factory::new);
+  static void registerClient(RegisterEvent event) {
+    event.register(ClientRegistries.PARTICLE_PROVIDER, helper ->
+      helper.register(BuiltInRegistries.PARTICLE_TYPE.getKey(InspirationsCaudrons.boilingParticle), ParticleResources.instantiateSpriteParticleRegistration(InspirationsCaudrons.boilingParticle, BoilingParticle.Factory::new)));
+    event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> registerItemColors());
   }
 
-  @SubscribeEvent
-  static void registerItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
+  /** Fills the color functions of the items, once they are registered */
+  private static void registerItemColors() {
 
     // dyed water bottles
     InspirationsCaudrons.simpleDyedWaterBottle.forEach((color, bottle) -> registerItemColors((stack, index) -> index == 0 ? ARGB.opaque(MiscUtil.getColor(color)) : -1, bottle));
@@ -70,7 +75,7 @@ public class CauldronsClientEvents extends AbstractClientEvents {
     Material still = new Material(Inspirations.getResource("fluid/" + texture + "_still"));
     Material flowing = new Material(Inspirations.getResource("fluid/" + texture + "_flowing"));
     // the layer (translucent honey) follows the texture since 26.1
-    event.register(new FluidModel.Unbaked(still, flowing, null, FluidTintSources.constant(color)), fluid.getSource(), fluid.getFlowing());
+    event.register(fluid, new FluidModel.Unbaked(still, flowing, null, FluidTintSources.constant(color)));
   }
 
   @SubscribeEvent

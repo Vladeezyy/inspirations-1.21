@@ -11,7 +11,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -65,8 +65,8 @@ public class BuildingEvents {
     // remove rungs
     world.setBlockAndUpdate(pos, state.setValue(RopeBlock.RUNGS, RopeBlock.Rungs.NONE));
     RopeBlock rope = (RopeBlock)state.getBlock();
-    SoundType soundtype = rope.getSoundType(state, world, pos, player);
-    world.playSound(player, pos, soundtype.getBreakSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
+    BlockSoundSet sounds = state.getSounds(world, pos, player);
+    sounds.breakSound().ifPresent(sound -> world.playSound(player, pos, sound.value(), SoundSource.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
     player.getInventory().placeItemBackInInventory(new ItemStack(rope.getRungsItem(), RopeBlock.RUNG_ITEM_COUNT), Prediction.SERVER_ONLY);
     player.stopUsingItem();
 
@@ -90,8 +90,8 @@ public class BuildingEvents {
 
     // add rungs
     world.setBlockAndUpdate(pos, state.setValue(RopeBlock.RUNGS, RopeBlock.Rungs.fromAxis(side.getClockWise().getAxis())));
-    SoundType soundtype = state.getBlock().getSoundType(state, world, pos, player);
-    world.playSound(player, pos, soundtype.getPlaceSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
+    BlockSoundSet sounds = state.getSounds(world, pos, player);
+    sounds.placeSound().ifPresent(sound -> world.playSound(player, pos, sound.value(), SoundSource.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
     if (!player.isCreative()) {
       stack.shrink(RopeBlock.RUNG_ITEM_COUNT);
     }

@@ -80,8 +80,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import dev.vladeezyy.kilnwork.platform.KilnworkPlatform;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -186,7 +186,7 @@ public final class ClientScene {
     // screens
     at(t += 5, mc -> server(mc, p -> {
       lookAt(p, 2.5, 1, -1.2, 2.5, 0.8, 2);
-      p.openMenu((MenuProvider) p.level().getBlockEntity(at(0, 1, 2)), at(0, 1, 2));
+      KilnworkPlatform.get().openMenu(p, (MenuProvider) p.level().getBlockEntity(at(0, 1, 2)), buffer -> buffer.writeBlockPos(at(0, 1, 2)));
     }));
     at(t += 20, mc -> {
       check("shelf screen opens with 16 shelf slots", mc.gui.screen() instanceof ShelfContainerScreen screen && screen.getMenu().slots.size() == 16 + 36, mc.gui.screen());
@@ -197,7 +197,7 @@ public final class ClientScene {
     // menus close when the player is over 8 blocks away
     at(t += 5, mc -> server(mc, p -> {
       lookAt(p, 12.5, 1, 4.2, 12.5, 1.5, 6.5);
-      p.openMenu((MenuProvider) p.level().getBlockEntity(at(12, 1, 6)), at(12, 1, 6));
+      KilnworkPlatform.get().openMenu(p, (MenuProvider) p.level().getBlockEntity(at(12, 1, 6)), buffer -> buffer.writeBlockPos(at(12, 1, 6)));
     }));
     at(t += 20, mc -> {
       check("collector screen opens with 9 slots", mc.gui.screen() instanceof AbstractContainerScreen<?> screen && screen.getMenu().slots.size() == 9 + 36, mc.gui.screen());
@@ -206,7 +206,7 @@ public final class ClientScene {
     });
     at(t += 5, mc -> server(mc, p -> {
       lookAt(p, 14.5, 1, 4.2, 14.5, 1.5, 6.5);
-      p.openMenu((MenuProvider) p.level().getBlockEntity(at(14, 1, 6)), at(14, 1, 6));
+      KilnworkPlatform.get().openMenu(p, (MenuProvider) p.level().getBlockEntity(at(14, 1, 6)), buffer -> buffer.writeBlockPos(at(14, 1, 6)));
     }));
     at(t += 20, mc -> {
       check("pipe screen opens with 1 slot", mc.gui.screen() instanceof AbstractContainerScreen<?> screen && screen.getMenu().slots.size() == 1 + 36, mc.gui.screen());
@@ -716,10 +716,9 @@ public final class ClientScene {
         keys.add(block.getDescriptionId());
       }
     }
-    for (FluidType type : NeoForgeRegistries.FLUID_TYPES) {
-      Identifier id = NeoForgeRegistries.FLUID_TYPES.getKey(type);
-      if (id != null && id.getNamespace().equals(Inspirations.modID)) {
-        keys.add(type.getDescriptionId());
+    for (Fluid fluid : BuiltInRegistries.FLUID) {
+      if (BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals(Inspirations.modID)) {
+        keys.add(fluid.getDescriptionId());
       }
     }
     keys.addAll(List.of("gui.inspirations.shelf.name", "gui.inspirations.collector", "gui.inspirations.pipe", "pack.inspirations.config.name", "pack.inspirations.config.description",

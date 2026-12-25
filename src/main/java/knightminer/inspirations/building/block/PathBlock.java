@@ -46,14 +46,14 @@ public class PathBlock extends Block implements SimpleWaterloggedBlock {
   @Override
   public BlockState getStateForPlacement(BlockPlaceContext context) {
     FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-    return defaultBlockState().setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
+    return defaultBlockState().setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER));
   }
 
   @SuppressWarnings("deprecation")
   @Override
   @Deprecated
   public FluidState getFluidState(BlockState state) {
-    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
   }
 
   @SuppressWarnings("deprecation")

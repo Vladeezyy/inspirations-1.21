@@ -1,5 +1,7 @@
 package knightminer.inspirations.building.client;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import knightminer.inspirations.Inspirations;
 import knightminer.inspirations.building.block.entity.ShelfBlockEntity;
 import knightminer.inspirations.building.block.entity.ShelfInventory;
@@ -7,7 +9,6 @@ import knightminer.inspirations.building.block.menu.ShelfContainerMenu;
 import knightminer.inspirations.common.client.BackgroundContainerScreen;
 import knightminer.inspirations.library.InspirationsRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,7 +21,7 @@ public class ShelfContainerScreen extends BackgroundContainerScreen<ShelfContain
 	/** Part of the background texture: x, y, width, height */
 	private record Element(int u, int v, int width, int height) {
 		void draw(GuiGraphicsExtractor graphics, int x, int y) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, u, v, width, height, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, x, y, u, v, width, height, 256, 256);
 		}
 	}
 	private static final Element SLOT_COVER = new Element(176, 0, 18, 18);
@@ -46,8 +47,8 @@ public class ShelfContainerScreen extends BackgroundContainerScreen<ShelfContain
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		// draw book icon in slots that can only hold a book
 		ShelfBlockEntity shelf = getMenu().getTile();
 		if (shelf != null) {
@@ -71,8 +72,8 @@ public class ShelfContainerScreen extends BackgroundContainerScreen<ShelfContain
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int x, int y) {
-		super.extractLabels(graphics, x, y);
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+		super.extractLabels(graphics);
 		// draw cover to block invalid slots, drawn in foreground to cover the slot highlight
 		ShelfBlockEntity shelf = getMenu().getTile();
 		if (shelf != null) {

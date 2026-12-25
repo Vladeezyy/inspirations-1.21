@@ -13,8 +13,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
 import knightminer.inspirations.common.client.ItemColorSources;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -57,12 +57,8 @@ public class CommonsClientEvents extends AbstractClientEvents {
   }
 
   @SubscribeEvent
-  static void tintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-    event.register(ItemColorSources.TINT_ID, ItemColorSources.Tint.MAP_CODEC);
-  }
-
-  @SubscribeEvent
-  static void itemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-    event.register(ItemColorSources.PROPERTY_ID, ItemColorSources.Property.MAP_CODEC);
+  static void registerClient(RegisterEvent event) {
+    event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> helper.register(ItemColorSources.TINT_ID, ItemColorSources.Tint.MAP_CODEC));
+    event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, helper -> helper.register(ItemColorSources.PROPERTY_ID, ItemColorSources.Property.MAP_CODEC));
   }
 }

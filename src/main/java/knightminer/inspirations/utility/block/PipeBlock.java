@@ -136,7 +136,7 @@ public class PipeBlock extends InventoryBlock implements SimpleWaterloggedBlock 
     return this.defaultBlockState()
                .setValue(FACING, facing)
                .setValue(HOPPER, offsetState.getBlock() instanceof HopperBlock && offsetState.getValue(HopperBlock.FACING) != facing.getOpposite())
-               .setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER)
+               .setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER))
                .setValue(UP, canConnectTo(world, pos, facing, Direction.UP))
                .setValue(DOWN, canConnectTo(world, pos, facing, Direction.DOWN))
                .setValue(NORTH, canConnectTo(world, pos, facing, Direction.NORTH))
@@ -148,7 +148,7 @@ public class PipeBlock extends InventoryBlock implements SimpleWaterloggedBlock 
   @Deprecated
   @Override
   public FluidState getFluidState(BlockState state) {
-    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
   }
 
   @Override

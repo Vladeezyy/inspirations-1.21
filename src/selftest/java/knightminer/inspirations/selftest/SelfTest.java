@@ -307,7 +307,7 @@ public class SelfTest {
       BlockState beets = Blocks.BEETROOTS.defaultBlockState().setValue(net.minecraft.world.level.block.BeetrootBlock.AGE, 3);
       int heartbeets = 0;
       for (int i = 0; i < 400; i++) {
-        for (ItemStack drop : Block.getDrops(beets, level, pos, null)) {
+        for (ItemStack drop : Block.getDrops(beets, level, pos, null, null, ItemStack.EMPTY)) {
           if (drop.is(InspirationsTweaks.heartbeet)) {
             heartbeets++;
           }
@@ -547,7 +547,7 @@ public class SelfTest {
       BlockPos pos = at(22, 0, 4);
       level.setBlockAndUpdate(pos, InspirationsBuilding.shelf.get(ShelfType.NORMAL).defaultBlockState());
       ((ShelfBlockEntity) level.getBlockEntity(pos)).updateTexture(Blocks.BIRCH_SLAB);
-      List<ItemStack> drops = Block.getDrops(level.getBlockState(pos), level, pos, level.getBlockEntity(pos));
+      List<ItemStack> drops = Block.getDrops(level.getBlockState(pos), level, pos, level.getBlockEntity(pos), null, ItemStack.EMPTY);
       return drops.size() == 1 && RetexturedHelper.getTexture(drops.get(0)) == Blocks.BIRCH_SLAB;
     });
     check("placed textured shelf keeps the texture", () -> {
@@ -601,7 +601,7 @@ public class SelfTest {
       BlockPos pos = at(28, 2, 2);
       level.setBlockAndUpdate(pos, Blocks.HOPPER.defaultBlockState());
       ((HopperBlockEntity) level.getBlockEntity(pos)).setItem(0, new ItemStack(Items.COAL, 7));
-      boolean placed = ((net.minecraft.world.level.block.LiquidBlockContainer) Blocks.HOPPER).placeLiquid(level, pos, level.getBlockState(pos), Fluids.WATER.getSource(false));
+      boolean placed = ((net.minecraft.world.level.block.LiquidBlockContainer) Blocks.HOPPER).placeLiquid(level, pos, level.getBlockState(pos), Fluids.WATER.getSource());
       return placed && level.getBlockState(pos).is(InspirationsTweaks.wetHopper) && level.getBlockEntity(pos) instanceof HopperBlockEntity hopper
         && hopper.getItem(0).getCount() == 7 && level.getFluidState(pos).is(Fluids.WATER);
     });
@@ -609,6 +609,61 @@ public class SelfTest {
       BlockPos pos = at(28, 2, 2);
       ItemStack bucket = ((net.minecraft.world.level.block.BucketPickup) InspirationsTweaks.wetHopper).pickupBlock(player, level, pos, level.getBlockState(pos));
       return bucket.is(Items.WATER_BUCKET) && level.getBlockState(pos).is(Blocks.HOPPER) && ((HopperBlockEntity) level.getBlockEntity(pos)).getItem(0).getCount() == 7;
+    });
+
+    check("flowing water does not fill hoppers, paths, ropes and pipes", () -> {
+      // source and flowing are one fluid since 26.4, only the state tells them apart
+      BlockPos pos = at(28, 2, 4);
+      level.setBlockAndUpdate(pos, Blocks.HOPPER.defaultBlockState());
+      boolean placed = ((net.minecraft.world.level.block.LiquidBlockContainer) Blocks.HOPPER).placeLiquid(level, pos, level.getBlockState(pos), Fluids.WATER.getFlowing(7));
+      boolean dry = !placed && level.getBlockState(pos).is(Blocks.HOPPER);
+      level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+      for (int water : new int[]{3, 0}) {
+        for (Block block : List.of(Blocks.HOPPER, InspirationsBuilding.path.get(knightminer.inspirations.building.block.type.PathType.ROCK), InspirationsBuilding.rope, InspirationsUtility.pipe)) {
+          level.setBlock(pos, Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, water), 2);
+          BlockState state = block.getStateForPlacement(new net.minecraft.world.item.context.DirectionalPlaceContext(level, pos, Direction.DOWN, new ItemStack(block), Direction.UP));
+          dry &= state != null && state.getFluidState().isEmpty() == (water != 0);
+        }
+      }
+      level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+      return dry;
+    });
+
+    // fluids: properties of the fluid types of 26.3
+    check("soups are hot fluids with their name, sounds and bucket", () -> {
+      for (var fluid : List.of(InspirationsCaudrons.mushroomStew, InspirationsCaudrons.beetrootSoup, InspirationsCaudrons.rabbitStew, InspirationsCaudrons.potatoSoup, InspirationsCaudrons.honey)) {
+        var id = BuiltInRegistries.FLUID.getKey(fluid);
+        var temperature = fluid.builtInRegistryHolder().getData(net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps.FLUID_TEMPERATURES);
+        if (temperature == null || temperature.kelvin() != 373
+            || !fluid.getDescriptionId().equals("fluid.inspirations." + id.getPath())
+            || BuiltInRegistries.ITEM.getValue(fluid.getBucket()) == Items.AIR
+            || fluid.getPickupSound().isEmpty()
+            || BuiltInRegistries.FLUID.getValue(Inspirations.getResource("flowing_" + id.getPath())) != fluid
+            || !fluid.defaultFluidState().is(net.minecraft.tags.TagKey.create(Registries.FLUID, id))) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    // dispensers: behaviors are data since 26.4
+    check("dispenser places an anvil, and drops it with no place", () -> {
+      BlockPos pos = at(30, 1, 2);
+      ItemStack left = dispense(level, pos, new ItemStack(Blocks.ANVIL, 2));
+      boolean placed = left.getCount() == 1 && level.getBlockState(pos.east()).is(Blocks.ANVIL);
+      level.setBlockAndUpdate(pos.east(), Blocks.STONE.defaultBlockState());
+      left = dispense(level, pos, new ItemStack(Blocks.CHIPPED_ANVIL, 2));
+      return placed && left.getCount() == 1 && level.getBlockState(pos.east()).is(Blocks.STONE);
+    });
+    check("dispenser places a redstone charge with the charger", () -> {
+      BlockPos pos = at(30, 1, 5);
+      ItemStack left = dispense(level, pos, new ItemStack(InspirationsTools.redstoneCharger));
+      return left.getDamageValue() == 1 && level.getBlockState(pos.east()).is(InspirationsTools.redstoneCharge);
+    });
+    check("dispenser shoots a charged arrow", () -> {
+      BlockPos pos = at(30, 1, 8);
+      ItemStack left = dispense(level, pos, new ItemStack(InspirationsTools.redstoneArrow, 3));
+      return left.getCount() == 2 && !level.getEntitiesOfClass(knightminer.inspirations.tools.entity.RedstoneArrow.class, new net.minecraft.world.phys.AABB(pos).inflate(3)).isEmpty();
     });
 
     // torch levers
@@ -684,5 +739,14 @@ public class SelfTest {
       level.getBlockState(sand.above()).randomTick(level, sand.above(), level.getRandom());
       return level.getBlockState(sand.above(2)).is(InspirationsTweaks.cactus);
     });
+  }
+
+  /** Fires a dispenser facing east with the stack in it, returns what is left */
+  private static ItemStack dispense(ServerLevel level, BlockPos pos, ItemStack stack) {
+    level.setBlockAndUpdate(pos, Blocks.DISPENSER.defaultBlockState().setValue(net.minecraft.world.level.block.DispenserBlock.FACING, Direction.EAST));
+    var dispenser = (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(pos);
+    dispenser.setItem(0, stack);
+    level.getBlockState(pos).tick(level, pos, level.getRandom());
+    return dispenser.getItem(0);
   }
 }

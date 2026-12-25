@@ -47,7 +47,6 @@ import knightminer.inspirations.library.MiscUtil;
 import knightminer.inspirations.library.recipe.cauldron.CauldronRegistry;
 import knightminer.inspirations.tools.InspirationsTools;
 import knightminer.inspirations.utility.InspirationsUtility;
-import net.minecraft.util.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import java.util.Set;
@@ -62,7 +61,7 @@ import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.ai.village.poi.PoiTypeIds;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DyeColor;
@@ -72,7 +71,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.core.Holder;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -91,17 +89,14 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.neoforge.registries.GameData;
+import net.neoforged.neoforge.registries.RegistryManager;
 import net.neoforged.neoforge.registries.RegisterEvent;
-import knightminer.inspirations.common.registration.FluidBuilder;
 import knightminer.inspirations.common.registration.BlockEntityTypeRegistryAdapter;
 import knightminer.inspirations.common.registration.BlockRegistryAdapter;
 import knightminer.inspirations.common.registration.FluidRegistryAdapter;
@@ -185,27 +180,22 @@ public class InspirationsCaudrons extends ModuleBase {
 
   // fluids
   // mushroom
-  public static FluidType mushroomStewType;
   public static BaseFlowingFluid mushroomStew;
   public static BucketItem mushroomStewBucket;
   public static LiquidBlock mushroomStewBlock;
   // beetroot
-  public static FluidType beetrootSoupType;
   public static BaseFlowingFluid beetrootSoup;
   public static BucketItem beetrootSoupBucket;
   public static LiquidBlock beetrootSoupBlock;
   // rabbit
-  public static FluidType rabbitStewType;
   public static BaseFlowingFluid rabbitStew;
   public static BucketItem rabbitStewBucket;
   public static LiquidBlock rabbitStewBlock;
   // potato
-  public static FluidType potatoSoupType;
   public static BaseFlowingFluid potatoSoup;
   public static BucketItem potatoSoupBucket;
   public static LiquidBlock potatoSoupBlock;
   // honey
-  public static FluidType honeyType;
   public static BaseFlowingFluid honey;
   public static BucketItem honeyBucket;
   public static LiquidBlock honeyFluidBlock;
@@ -218,23 +208,14 @@ public class InspirationsCaudrons extends ModuleBase {
 
   @SubscribeEvent
   void register(RegisterEvent event) {
-    event.register(NeoForgeRegistries.Keys.FLUID_TYPES, helper -> {
-      RegistryAdapter<FluidType> adapter = new RegistryAdapter<>(helper);
-      // textures are client extensions (CauldronsClientEvents), Mantle read them from JSON in 1.20
-      mushroomStewType = adapter.register(new FluidType(fluidBuilder("mushroom_stew").temperature(373).viscosity(1200)), "mushroom_stew");
-      beetrootSoupType = adapter.register(new FluidType(fluidBuilder("beetroot_soup").temperature(373).viscosity(1100)), "beetroot_soup");
-      rabbitStewType = adapter.register(new FluidType(fluidBuilder("rabbit_stew").temperature(373).viscosity(1400)), "rabbit_stew");
-      potatoSoupType = adapter.register(new FluidType(fluidBuilder("potato_soup").temperature(373).viscosity(4000)), "potato_soup");
-      honeyType = adapter.register(new FluidType(fluidBuilder("honey").temperature(373).viscosity(4000)), "honey");
-    });
     event.register(Registries.FLUID, helper -> {
+      // textures are client models (CauldronsClientEvents), Mantle read them from JSON in 1.20
       FluidRegistryAdapter adapter = new FluidRegistryAdapter(helper);
-
-      mushroomStew = adapter.register(FluidBuilder.create(() -> mushroomStewType).block(() -> mushroomStewBlock).bucket(() -> mushroomStewBucket), "mushroom_stew");
-      beetrootSoup = adapter.register(FluidBuilder.create(() -> beetrootSoupType).block(() -> beetrootSoupBlock).bucket(() -> beetrootSoupBucket), "beetroot_soup");
-      rabbitStew = adapter.register(FluidBuilder.create(() -> rabbitStewType).block(() -> rabbitStewBlock).bucket(() -> rabbitStewBucket), "rabbit_stew");
-      potatoSoup = adapter.register(FluidBuilder.create(() -> potatoSoupType).block(() -> potatoSoupBlock).bucket(() -> potatoSoupBucket), "potato_soup");
-      honey = adapter.register(FluidBuilder.create(() -> honeyType).block(() -> honeyFluidBlock).bucket(() -> honeyBucket), "honey");
+      mushroomStew = adapter.registerFluid(() -> mushroomStewBlock, "mushroom_stew");
+      beetrootSoup = adapter.registerFluid(() -> beetrootSoupBlock, "beetroot_soup");
+      rabbitStew = adapter.registerFluid(() -> rabbitStewBlock, "rabbit_stew");
+      potatoSoup = adapter.registerFluid(() -> potatoSoupBlock, "potato_soup");
+      honey = adapter.registerFluid(() -> honeyFluidBlock, "honey");
     });
     event.register(Registries.BLOCK, helper -> {
       BlockRegistryAdapter registry = new BlockRegistryAdapter(helper);
@@ -356,7 +337,7 @@ public class InspirationsCaudrons extends ModuleBase {
 
       // wet the sponge
       if (Config.cauldronWetSponge.getAsBoolean()) {
-        CauldronInteraction spongeWet = new EmptyCauldronInteraction(Blocks.WET_SPONGE, SoundEvents.GRASS_PLACE);
+        CauldronInteraction spongeWet = new EmptyCauldronInteraction(Blocks.WET_SPONGE, SoundEvents.GRASS.placeSound().orElseThrow().value());
         CauldronInteractions.WATER.put(Items.SPONGE, spongeWet);
         DYE_CAULDRON_INTERACTIONS.put(Items.SPONGE, spongeWet);
       }
@@ -412,12 +393,12 @@ public class InspirationsCaudrons extends ModuleBase {
 
         // honey blocks
         // not sure if I will bring back solid honey in cauldrons, for now just act like its liquid
-        CauldronInteraction honeyToBlock = new EmptyCauldronInteraction(Blocks.HONEY_BLOCK, false, SoundEvents.HONEY_BLOCK_BREAK);
-        CauldronInteraction honeyToSugar = new DecreaseLayerCauldronInteraction(() -> new ItemStack(Items.SUGAR, 3), FourLayerCauldronBlock.LEVEL, false, SoundEvents.HONEY_BLOCK_BREAK);
+        CauldronInteraction honeyToBlock = new EmptyCauldronInteraction(Blocks.HONEY_BLOCK, false, SoundEvents.HONEY_BLOCK.breakSound().orElseThrow().value());
+        CauldronInteraction honeyToSugar = new DecreaseLayerCauldronInteraction(() -> new ItemStack(Items.SUGAR, 3), FourLayerCauldronBlock.LEVEL, false, SoundEvents.HONEY_BLOCK.breakSound().orElseThrow().value());
         HONEY_CAULDRON_INTERACTIONS.put(Items.AIR, new FirstCauldronInteraction(honeyToBlock, honeyToSugar));
         HONEY_CAULDRON_INTERACTIONS.put(Items.HONEY_BLOCK, honeyToBlock);
         HONEY_CAULDRON_INTERACTIONS.put(Items.SUGAR, honeyToSugar);
-        CauldronInteractions.EMPTY.put(Items.HONEY_BLOCK, new FillCauldronInteraction(honeyCauldron, 4, Items.AIR, SoundEvents.HONEY_BLOCK_PLACE));
+        CauldronInteractions.EMPTY.put(Items.HONEY_BLOCK, new FillCauldronInteraction(honeyCauldron, 4, Items.AIR, SoundEvents.HONEY_BLOCK.placeSound().orElseThrow().value()));
       }
 
       // soup
@@ -662,8 +643,8 @@ public class InspirationsCaudrons extends ModuleBase {
         }
       }
 
-      Map<BlockState, Holder<PoiType>> map = GameData.getBlockStatePointOfInterestTypeMap();
-      register(map, PoiTypes.LEATHERWORKER,
+      Map<BlockState, Holder<PoiType>> map = RegistryManager.getBlockStatePointOfInterestTypeMap();
+      register(map, PoiTypeIds.LEATHERWORKER,
                honeyCauldron, mushroomStewCauldron, potatoSoupCauldron, beetrootSoupCauldron, rabbitStewCauldron,
                dyeCauldron, potionCauldron, suspiciousStewCauldron);
     });
@@ -683,16 +664,6 @@ public class InspirationsCaudrons extends ModuleBase {
         }
       }
     }
-  }
-
-  /** Creates a fluid builder */
-  private static FluidType.Properties fluidBuilder(String name) {
-    return FluidType.Properties.create()
-                               .descriptionId(Util.makeDescriptionId("fluid", Inspirations.getResource(name)))
-                               .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-                               .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
-                               .motionScale(0.0023333333333333335D)
-                               .canExtinguish(true);
   }
 
   /** Gets concrete powder for the given color */

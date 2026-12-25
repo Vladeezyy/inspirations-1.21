@@ -28,13 +28,14 @@ An unofficial port of **[Inspirations](https://www.curseforge.com/minecraft/mc-m
 
 | Version | Minecraft | Loader | Java |
 | --- | --- | --- | --- |
+| 1.5.0+26.4.1 | 26.4, 26.4.1 | NeoForge 26.4.0.34-beta or newer | 25 |
 | 1.5.0+1.21.1 | 1.21.1 | NeoForge 21.1.197 or newer | 21 |
 
 Releases: [GitHub releases](../../releases).
 
 ## Requirements
 
-- NeoForge 1.21.1, on the server **and** on every client.
+- NeoForge for your Minecraft version (table above), on the server **and** on every client.
 - **No other mods needed.** The original needs the library Mantle by SlimeKnights, which has no release for Minecraft 1.21. This port uses [Kilnwork](https://github.com/Vladeezyy/kilnwork) instead, a library built from the parts of Mantle that Inspirations needs, and it ships inside the jar.
 - [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) is optional: it shows every texture of shelves and bushes.
 
@@ -115,13 +116,14 @@ CC BY-NC-SA 4.0 ([licenses/TEXTURE_LICENSE.md](licenses/TEXTURE_LICENSE.md)). Al
 
 | Версия | Minecraft | Загрузчик | Java |
 | --- | --- | --- | --- |
+| 1.5.0+26.4.1 | 26.4, 26.4.1 | NeoForge 26.4.0.34-beta или новее | 25 |
 | 1.5.0+1.21.1 | 1.21.1 | NeoForge 21.1.197 или новее | 21 |
 
 Релизы: [GitHub releases](../../releases).
 
 ## Требования
 
-- NeoForge 1.21.1, на сервере **и** у каждого клиента.
+- NeoForge для вашей версии Minecraft (таблица выше), на сервере **и** у каждого клиента.
 - **Других модов не нужно.** Оригиналу нужна библиотека Mantle от SlimeKnights, у которой нет версии для Minecraft 1.21. Порт использует [Kilnwork](https://github.com/Vladeezyy/kilnwork) — библиотеку из тех частей Mantle, что нужны Inspirations, и она уже внутри jar.
 - [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) по желанию: показывает все текстуры полок и кустов.
 

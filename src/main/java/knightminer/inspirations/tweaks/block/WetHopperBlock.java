@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.HitResult;
@@ -31,12 +30,12 @@ public class WetHopperBlock extends HopperBlock implements SimpleWaterloggedBloc
 
   @Override
   protected FluidState getFluidState(BlockState state) {
-    return Fluids.WATER.getSource(false);
+    return Fluids.WATER.getSource();
   }
 
   // Duplicate SimpleWaterloggedBlock's code, but don't use the property.
   @Override
-  public boolean canPlaceLiquid(@Nullable LivingEntity player, BlockGetter world, BlockPos pos, BlockState state, Fluid fluid) {
+  public boolean canPlaceLiquid(@Nullable LivingEntity player, BlockGetter world, BlockPos pos, BlockState state, FluidState fluid) {
     // No new fluid can be inserted.
     return false;
   }

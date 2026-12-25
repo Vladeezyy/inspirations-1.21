@@ -249,6 +249,8 @@ public final class StressScene {
       mc.options.cloudStatus().set(CloudStatus.OFF);
       mc.options.framerateLimit().set(260);
       mc.options.enableVsync().set(false);
+      // nobody touches the mouse here: after a minute the default setting (afk) would cap the scene at 30 FPS
+      mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
       mc.options.renderDistance().set(8);
       mc.options.pauseOnLostFocus = false;
       mc.resizeGui();

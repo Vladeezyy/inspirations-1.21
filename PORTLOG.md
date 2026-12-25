@@ -210,6 +210,31 @@ Verification on 26.3: selftest 58/58 (brewing checked through the recipes), clie
 plus 32 vanilla campfires 115 FPS, plus 96 cauldrons 115 FPS at 3.1 MSPT, 200 ticks of changes 62 FPS at 3.0 MSPT —
 10/10.
 
+## Minecraft 26.4 and 26.4.1 (NeoForge 26.4.0.34-beta or newer), branch `mc/26.4`
+
+From `mc/26.3`, Kilnwork `26.4.1-2.0.0` (was 1.1.0). The recipes, loot tables and advancements of 26.3 are unchanged.
+- Fluids: source and flowing are one `Fluid` with a state property and there is no `FluidType`. The soups and
+  honey are registered once (`FluidRegistryAdapter.registerFluid`), the old `flowing_*` ids are aliases; the numbers of
+  the old type (blast resistance, drag, fall distance, push) are set on the fluid, temperatures are the data map
+  `neoforge:fluid_temperatures`. Waterlogging asks `isSourceOfType(Fluids.WATER)`: comparing the type also matches
+  flowing water.
+- Dispensers are data: `data/inspirations/dispense_behavior` with the types for the redstone charger and the anvil,
+  set on the vanilla anvils in `ModifyDefaultComponentsEvent`; the charged arrow uses the default projectile behavior.
+- Block sounds are data (`BlockSoundSet`), asked from the block state.
+- Client registries: screens, renderers, particles, tints and model loaders in `RegisterEvent`. A second renderer for a
+  vanilla block entity is refused, so the tinted lectern book comes from `BlockEntityRenderersMixin`.
+- Item names are read from the properties when the item is made: `ItemMixin` and `ItemPropertiesMixin` keep the names of
+  items that share one properties object.
+- Bucket contents through `getContent()`: NeoForge does not open the field anymore.
+- Tests: new checks for flowing water next to waterloggable blocks, the fluids and the dispensers; the scripts run
+  under the hang watchdog (`tools/watchdog.sh`), the net test takes a free port (`PORT`, 25610 by default), the stress
+  scene switches the 30 FPS limit for idle players off.
+
+Verification on 26.4.1: selftest 63/63, client scene 42/42, net test 11/11, stress 10/10; selftest 63/63 on NeoForge
+26.4.0.34-beta. Stress (one run; 120 FPS is the screen rate, vsync is off but the game does not go
+over it): vanilla baseline 120 FPS at 2.6 MSPT, 1024 shelves 120 FPS at 2.4 MSPT, plus 32 vanilla campfires 120 FPS,
+plus 96 cauldrons 120 FPS at 2.4 MSPT, 200 ticks of changes 120 FPS at 1.9 MSPT.
+
 ## License
 
 Code: LGPL-3.0-only (`LICENSE`, GPL text in `licenses/COPYING`); the original is MIT (`licenses/LICENSE-MIT`).

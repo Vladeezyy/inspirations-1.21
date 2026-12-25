@@ -7,7 +7,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
@@ -31,14 +30,14 @@ public final class HopperWaterlogging {
                 .setValue(HopperBlock.ENABLED, state.getValue(HopperBlock.ENABLED));
   }
 
-  /** The dry hopper takes water */
-  public static boolean canPlaceLiquid(Fluid fluid) {
-    return enabled() && fluid == Fluids.WATER;
+  /** The dry hopper takes water, only a source */
+  public static boolean canPlaceLiquid(FluidState fluid) {
+    return enabled() && fluid.isSourceOfType(Fluids.WATER);
   }
 
   /** Puts water into a dry hopper: becomes a wet hopper */
   public static boolean placeLiquid(LevelAccessor world, BlockPos pos, BlockState state, FluidState fluid) {
-    if (!canPlaceLiquid(fluid.getType())) {
+    if (!canPlaceLiquid(fluid)) {
       return false;
     }
     if (!world.isClientSide()) {
@@ -50,7 +49,7 @@ public final class HopperWaterlogging {
 
   /** State to place: wet in water */
   public static BlockState forPlacement(BlockState state, FluidState fluid) {
-    if (enabled() && state.getBlock() instanceof HopperBlock && fluid.getType() == Fluids.WATER) {
+    if (enabled() && state.getBlock() instanceof HopperBlock && fluid.isSourceOfType(Fluids.WATER)) {
       return swap(state, InspirationsTweaks.wetHopper);
     }
     return state;

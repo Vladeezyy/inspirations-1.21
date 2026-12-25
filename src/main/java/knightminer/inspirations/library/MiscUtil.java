@@ -70,7 +70,7 @@ public class MiscUtil {
   static {
     DYE_COLORS = new int[16];
     for (DyeColor color : DyeColor.values()) {
-      DYE_COLORS[color.getId()] = color.getTextureDiffuseColor() & 0xFFFFFF;
+      DYE_COLORS[color.getId()] = net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(color) & 0xFFFFFF;
     }
   }
 

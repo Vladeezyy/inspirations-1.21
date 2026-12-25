@@ -1,5 +1,7 @@
 package knightminer.inspirations.building;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.minecraft.core.component.DataComponents;
@@ -42,7 +44,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -104,35 +105,35 @@ public class InspirationsBuilding extends ModuleBase {
       BlockRegistryAdapter registry = new BlockRegistryAdapter(helper);
 
       // normal shelf uses a less regular naming
-      BlockBehaviour.Properties shelfProps = Block.Properties.of().mapColor(MapColor.WOOD).ignitedByLava().instrument(NoteBlockInstrument.BASS).strength(2.0F, 5.0F).sound(SoundType.WOOD).noOcclusion();
+      BlockBehaviour.Properties shelfProps = Block.Properties.of().mapColor(MapColor.WOOD).ignitedByLava().instrument(NoteBlockInstrument.BASS).strength(2.0F, 5.0F).sound(BlockSoundSets.WOOD).noOcclusion();
       shelf = new EnumObject.Builder<ShelfType,ShelfBlock>(ShelfType.class)
           .put(ShelfType.NORMAL, registry.make(() -> new ShelfBlock(shelfProps), "shelf"))
           .putAll(registry.registerEnum(type -> new ShelfBlock(shelfProps), ShelfType.FANCY, "shelf"))
           .build();
       rope = registry.make(() -> new RopeBlock(Items.STICK,
-              Block.Properties.of().mapColor(MapColor.PODZOL).ignitedByLava().sound(SoundType.WOOL).strength(0.5F)
+              Block.Properties.of().mapColor(MapColor.PODZOL).ignitedByLava().sound(BlockSoundSets.WOOL).strength(0.5F)
       ), "rope");
       vine = registry.make(() -> new RopeBlock(Items.BAMBOO,
-              Block.Properties.of().mapColor(MapColor.PLANT).ignitedByLava().sound(SoundType.GRASS).strength(0.5F)
+              Block.Properties.of().mapColor(MapColor.PLANT).ignitedByLava().sound(BlockSoundSets.GRASS).strength(0.5F)
       ), "vine");
       // iron bars are climbable through a mixin (ClimbableIronBarsMixin), NeoForge cannot replace vanilla blocks
 
-      BlockBehaviour.Properties glassDoorProps = Block.Properties.of().mapColor(MapColor.NONE).instrument(NoteBlockInstrument.HAT).strength(0.3F).sound(SoundType.GLASS).noOcclusion();
+      BlockBehaviour.Properties glassDoorProps = Block.Properties.of().mapColor(MapColor.NONE).instrument(NoteBlockInstrument.HAT).strength(0.3F).sound(BlockSoundSets.GLASS).noOcclusion();
       glassDoor = registry.make(() -> new GlassDoorBlock(glassDoorProps), "glass_door");
       glassTrapdoor = registry.make(() -> new TrapDoorBlock(GlassDoorBlock.GLASS_TYPE, glassDoorProps), "glass_trapdoor");
 
       mulch = registry.registerEnum(type -> new MulchBlock(
-              Properties.of().mapColor(type.getColor()).ignitedByLava().instrument(NoteBlockInstrument.BASS).sound(SoundType.WET_GRASS).strength(0.6F)
+              Properties.of().mapColor(type.getColor()).ignitedByLava().instrument(NoteBlockInstrument.BASS).sound(BlockSoundSets.WET_GRASS).strength(0.6F)
       ), MulchType.values(), "mulch");
       path = registry.registerEnum(type -> new PathBlock(
               Block.Properties.of().mapColor(type.getColor()).instrument(NoteBlockInstrument.BASEDRUM).strength(1.5F, 10F), type.getShape()
       ), PathType.values(), "path");
       enlightenedBush = registry.registerEnum(type -> new EnlightenedBushBlock(
-              Block.Properties.of().mapColor(type.getMapColor()).lightLevel(state -> 15).strength(0.2F).sound(SoundType.GRASS).noOcclusion(), type.getColor()
+              Block.Properties.of().mapColor(type.getMapColor()).lightLevel(state -> 15).strength(0.2F).sound(BlockSoundSets.GRASS).noOcclusion(), type.getColor()
       ), BushType.values(), "enlightened_bush");
 
       // flowers, have no base name
-      BlockBehaviour.Properties flowerProps = Block.Properties.of().mapColor(MapColor.PLANT).pushReaction(PushReaction.POPPED).strength(0F).sound(SoundType.GRASS).noCollision();
+      BlockBehaviour.Properties flowerProps = Block.Properties.of().mapColor(MapColor.PLANT).pushReaction(PushReaction.POPPED).strength(0F).sound(BlockSoundSets.GRASS).noCollision();
       flower = new EnumObject.Builder<FlowerType,GrowableFlowerBlock>(FlowerType.class)
           .put(FlowerType.CYAN, registry.make(() -> new GrowableFlowerBlock(MobEffects.SLOW_FALLING, 4, null, flowerProps), "cyan_flower"))
           .put(FlowerType.SYRINGA, registry.make(() -> new GrowableFlowerBlock(MobEffects.HUNGER, 8, (DoublePlantBlock)Blocks.LILAC, flowerProps), "syringa"))

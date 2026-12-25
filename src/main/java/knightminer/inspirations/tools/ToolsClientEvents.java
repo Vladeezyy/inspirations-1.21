@@ -8,11 +8,14 @@ import knightminer.inspirations.tools.client.DimensionCompassPropertyGetter;
 import knightminer.inspirations.tools.client.NorthCompassPropertyGetter;
 import knightminer.inspirations.tools.client.PhotometerPropertyGetter;
 import knightminer.inspirations.tools.client.RedstoneArrowRenderer;
+import knightminer.inspirations.tools.entity.RedstoneArrow;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.ARGB;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -33,12 +36,14 @@ public class ToolsClientEvents extends AbstractClientEvents {
   }
 
   @SubscribeEvent
-  static void registerEntityRenderer(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(InspirationsTools.entRSArrow, RedstoneArrowRenderer::new);
+  static void registerClient(RegisterEvent event) {
+    event.register(ClientRegistries.ENTITY_RENDERER, helper ->
+      helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(InspirationsTools.entRSArrow), (EntityRendererProvider<RedstoneArrow>) RedstoneArrowRenderer::new));
+    event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> registerItemColors());
   }
 
-  @SubscribeEvent
-  static void registerItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
+  /** Fills the color functions of the items, once they are registered */
+  private static void registerItemColors() {
 
     // coloring of books for normal bookshelf
     registerItemColors((stack, tintIndex) -> {

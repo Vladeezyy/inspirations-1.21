@@ -1,0 +1,19 @@
+{
+  "values": {
+    "inspirations:mushroom_stew": {
+      "temperature": 373
+    },
+    "inspirations:beetroot_soup": {
+      "temperature": 373
+    },
+    "inspirations:rabbit_stew": {
+      "temperature": 373
+    },
+    "inspirations:potato_soup": {
+      "temperature": 373
+    },
+    "inspirations:honey": {
+      "temperature": 373
+    }
+  }
+}

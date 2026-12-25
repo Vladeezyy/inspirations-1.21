@@ -9,12 +9,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @EventBusSubscriber(modid = Inspirations.modID, value = Dist.CLIENT)
 public class UtilityClientEvents extends AbstractClientEvents {
   @SubscribeEvent
-  static void registerScreens(RegisterMenuScreensEvent event) {
+  static void registerScreens(RegisterEvent event) {
     // Register GUIs.
     registerScreenFactory(event, InspirationsUtility.contCollector, new BackgroundContainerScreen.Factory<>(166, Identifier.withDefaultNamespace("textures/gui/container/dispenser.png")));
     registerScreenFactory(event, InspirationsUtility.contPipe, new BackgroundContainerScreen.Factory<>(133, "pipe"));
